@@ -1,28 +1,37 @@
-# vless-panel
+# VLESS Panel
 
-Encrypted VLESS panel installer, for easy pull on another day.
+Encrypted backup of the VLESS panel. Public repo, contents encrypted with FileCrypt
+(https://github.com/kennn05/filecrypt) — OpenSSL AES-256-CBC, salted.
 
-## Files
+## Current build (2026-12-22)
 
-- `VLESS4.0_2_5v1f.sh.enc` - the installer, encrypted with Filecrypt
-- `filecrypt.sh` - the Filecrypt tool, from kennn05/filecrypt
+`vless-panel-current-20261222.tar.enc` — snapshot pulled read-only from the live
+Linode VPS on 2026-12-22. Manager v4.1: boxed main page, WS-only (HTTPUpgrade
+removed), stealth mode, expiry auto-delete, extend-only-before-expiry,
+monthly usage reset.
+
+Inside the tar: `vless-panel-current/` with `bin/` (menu, vless-limit-check,
+vless-usage-reset, vless-stats, vless-ips, vless-limit, vless-limit-devices),
+`config/` (haproxy.cfg, xray-config.example.json, crontab-vless.txt) and README.txt.
+
+Sanitized before encryption: no users.json, no real UUIDs, no usage data, no
+passwords/keys/certs. Real domain/IP replaced with example placeholders.
+Runtime state (/etc/vless-manager/) is not included.
+
+## Older build
+
+`VLESS4.0_2_5v1f.sh.enc` — original encrypted installer (2026-10-31), kept for history.
 
 ## Decrypt
 
-Use Filecrypt:
+With FileCrypt: run `filecrypt.sh`, choose decrypt (option 2), enter the `.enc`
+filename, enter the password. Do not add `-pbkdf2`.
+
+Or directly:
 
 ```
-bash filecrypt.sh
+openssl enc -aes-256-cbc -d -salt -in vless-panel-current-20261222.tar.enc -out vless-panel-current.tar
+tar -xf vless-panel-current.tar
 ```
 
-Choose `[2] Decrypt a file`, enter `VLESS4.0_2_5v1f.sh.enc`, then enter the Filecrypt password.
-
-Or with OpenSSL directly, using the same method Filecrypt uses:
-
-```
-openssl enc -aes-256-cbc -d -salt -in VLESS4.0_2_5v1f.sh.enc -out VLESS4.0_2_5v1f.sh
-```
-
-Do not add `-pbkdf2` when decrypting, Filecrypt does not use it, and adding it will fail to decrypt this file.
-
-The decrypted file is the original installer. The password is not stored in this repo.
+Password is not in this repo. Keep it safe — there is no recovery.
